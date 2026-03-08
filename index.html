@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal Doc Simplifier 📄</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        .title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 12px;
+            letter-spacing: -0.8px;
+        }
+
+        .subtitle {
+            font-size: 1.15rem;
+            color: #64748b;
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 500;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 36px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+        }
+
+        .upload-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 48px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .upload-zone:hover {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .upload-zone.dragover {
+            border-color: #2563eb;
+            background: #dbeafe;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3.5rem;
+            margin-bottom: 16px;
+        }
+
+        .upload-text {
+            font-size: 1.05rem;
+            color: #1e293b;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .upload-hint {
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-info {
+            background: #dbeafe;
+            border-left: 4px solid #2563eb;
+            padding: 14px 16px;
+            border-radius: 8px;
+            margin-top: 18px;
+            display: none;
+            font-size: 0.95rem;
+            color: #1e40af;
+            font-weight: 500;
+        }
+
+        .file-info.show {
+            display: block;
+            animation: slideInDown 0.3s ease-out;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px 24px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 18px;
+            display: none;
+        }
+
+        button.show {
+            display: block;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        button.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            font-size: 1.6rem;
+        }
+
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .content-box {
+            background: #f8fafc;
+            border-left: 4px solid #2563eb;
+            padding: 18px;
+            border-radius: 10px;
+            line-height: 1.7;
+            color: #334155;
+            font-size: 0.95rem;
+        }
+
+        .content-box.risk {
+            border-left-color: #ea580c;
+            background: #fff7ed;
+        }
+
+        .content-box.key {
+            border-left-color: #16a34a;
+            background: #f0fdf4;
+        }
+
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .item {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 14px 16px;
+            border-radius: 8px;
+            color: #78350f;
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+
+        .item.risk {
+            background: #fee2e2;
+            border-left-color: #ea580c;
+            color: #7c2d12;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #fecaca;
+            color: #7c2d12;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .badge.high {
+            background: #fca5a5;
+        }
+
+        .badge.medium {
+            background: #fed7aa;
+            color: #9a3412;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 44px;
+            height: 44px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #2563eb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 16px;
+            color: #4a5568;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .error-box {
+            background: #fee2e2;
+            border-left: 4px solid #dc2626;
+            padding: 16px;
+            border-radius: 10px;
+            color: #7f1d1d;
+            display: none;
+            margin-bottom: 18px;
+            font-weight: 500;
+        }
+
+        .error-box.show {
+            display: block;
+        }
+
+        .reset-btn {
+            width: auto;
+            padding: 10px 24px;
+            background: #e2e8f0;
+            color: #334155;
+            font-size: 0.85rem;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .reset-btn:hover {
+            background: #cbd5e1;
+        }
+
+        .pro-tip {
+            background: #dcfce7;
+            border-left: 4px solid #16a34a;
+            padding: 16px;
+            border-radius: 10px;
+            color: #166534;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            margin-top: 24px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 640px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-card {
+            background: #f0f9ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .info-card-title {
+            font-weight: 700;
+            color: #1e40af;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+
+        .info-card-text {
+            font-size: 0.85rem;
+            color: #1e3a8a;
+            line-height: 1.5;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="title">📄 Legal Doc Simplifier</h1>
+            <p class="subtitle">Upload any contract or legal document and get a simple, clear explanation</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Upload Section -->
+            <div class="card">
+                <h2 class="section-title"><span class="section-icon">📤</span> Upload Document</h2>
+                
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon">📋</div>
+                    <div class="upload-text">Click to upload or drag & drop</div>
+                    <div class="upload-hint">PDF, TXT, DOC (Max 5MB)</div>
+                </div>
+
+                <input type="file" id="fileInput" accept=".pdf,.txt,.doc,.docx">
+                <div class="file-info" id="fileInfo"></div>
+                <button id="analyzeBtn">Analyze Document</button>
+                <button id="resetBtn" class="reset-btn">Upload Another</button>
+
+                <div class="error-box" id="errorBox"></div>
+                <div class="empty-state" id="emptyState">
+                    <p>No document selected yet</p>
+                </div>
+            </div>
+
+            <!-- Info Section -->
+            <div class="card">
+                <h2 class="section-title"><span class="section-icon">ℹ️</span> Why Use This?</h2>
+                
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-card-title">✨ Translate Jargon</div>
+                        <div class="info-card-text">Complex legal terms simplified into plain English.</div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-card-title">⚠️ Highlight Risks</div>
+                        <div class="info-card-text">Identify potential problems and unfavorable clauses.</div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-card-title">📍 Key Points</div>
+                        <div class="info-card-text">Extract the most important information at a glance.</div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-card-title">⏱️ Save Time</div>
+                        <div class="info-card-text">Get comprehensive analysis in seconds, not hours.</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; padding: 14px; background: #f3f4f6; border-radius: 8px; font-size: 0.85rem; color: #374151; line-height: 1.6;">
+                    <strong>💡 Note:</strong> Most people don't understand legal documents. This tool helps you grasp the essentials before signing anything important.
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results" id="results">
+            <div class="card">
+                <div id="resultsContent"></div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div class="loading-text">Analyzing your document...</div>
+        </div>
+    </div>
+
+    <script>
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const resultsContent = document.getElementById('resultsContent');
+        const results = document.getElementById('results');
+        const errorBox = document.getElementById('errorBox');
+        const emptyState = document.getElementById('emptyState');
+        const loading = document.getElementById('loading');
+
+        let selectedFile = null;
+
+        // File upload handlers
+        uploadZone.addEventListener('click', () => fileInput.click());
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            handleFileSelect(e.dataTransfer.files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFileSelect(e.target.files[0]);
+        });
+
+        function handleFileSelect(file) {
+            if (!file) return;
+
+            errorBox.classList.remove('show');
+
+            if (file.size > 5 * 1024 * 1024) {
+                showError('File is too large. Maximum size is 5MB.');
+                return;
+            }
+
+            selectedFile = file;
+            fileInfo.textContent = `📎 ${file.name} • ${(file.size / 1024).toFixed(1)} KB`;
+            fileInfo.classList.add('show');
+            analyzeBtn.classList.add('show');
+            emptyState.style.display = 'none';
+        }
+
+        analyzeBtn.addEventListener('click', analyzeDocument);
+        resetBtn.addEventListener('click', resetUpload);
+
+        function resetUpload() {
+            selectedFile = null;
+            fileInput.value = '';
+            fileInfo.classList.remove('show');
+            analyzeBtn.classList.remove('show');
+            results.classList.remove('show');
+            emptyState.style.display = 'block';
+            errorBox.classList.remove('show');
+        }
+
+        async function analyzeDocument() {
+            if (!selectedFile) return;
+
+            analyzeBtn.classList.add('loading');
+            analyzeBtn.textContent = 'Analyzing...';
+            analyzeBtn.disabled = true;
+            errorBox.classList.remove('show');
+            results.classList.remove('show');
+            loading.classList.add('show');
+
+            try {
+                const text = await readFile(selectedFile);
+                await new Promise(resolve => setTimeout(resolve, 1200));
+                const analysis = generateAnalysis(text);
+                displayResults(analysis);
+            } catch (error) {
+                showError('Error reading file. Please try again.');
+            } finally {
+                analyzeBtn.classList.remove('loading');
+                analyzeBtn.textContent = 'Analyze Document';
+                analyzeBtn.disabled = false;
+                loading.classList.remove('show');
+            }
+        }
+
+        function readFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = () => reject(new Error('Failed to read file'));
+                reader.readAsText(file);
+            });
+        }
+
+        function generateAnalysis(text) {
+            const cleanText = text.substring(0, 2500);
+            return {
+                summary: generateSummary(cleanText),
+                keyPoints: generateKeyPoints(cleanText),
+                risks: generateRisks(cleanText),
+                explanation: generateExplanation(cleanText)
+            };
+        }
+
+        function generateSummary(text) {
+            const sentences = text.match(/[^.!?]+[.!?]+/g) || [];
+            const summary = sentences.slice(0, 2).join(' ').trim();
+            
+            if (summary.length > 0) {
+                return summary;
+            }
+            return 'This is a legal document requiring careful review of all terms and conditions.';
+        }
+
+        function generateKeyPoints(text) {
+            const points = [];
+            const upper = text.toUpperCase();
+            
+            if (upper.includes('PAYMENT') || upper.includes('FEE') || upper.includes('COST') || upper.includes('PRICE')) {
+                points.push({ icon: '💰', text: 'Financial terms and payment obligations are outlined' });
+            }
+            if (upper.includes('CONFIDENTIAL') || upper.includes('PROPRIETARY') || upper.includes('SECRET')) {
+                points.push({ icon: '🔐', text: 'Confidentiality and proprietary information protections apply' });
+            }
+            if (upper.includes('LIABILITY') || upper.includes('INDEMNIF') || upper.includes('DAMAGE')) {
+                points.push({ icon: '⚖️', text: 'Liability limitations and legal responsibility are defined' });
+            }
+            if (upper.includes('TERM') || upper.includes('DURATION') || upper.includes('PERIOD')) {
+                points.push({ icon: '📅', text: 'Specific time periods and contract duration are set' });
+            }
+            if (upper.includes('TERMINATION') || upper.includes('CANCEL') || upper.includes('END')) {
+                points.push({ icon: '🔚', text: 'How and when the agreement can be terminated' });
+            }
+            if (upper.includes('WARRANTY') || upper.includes('GUARANTEE') || upper.includes('PROMISE')) {
+                points.push({ icon: '✓', text: 'Warranties, guarantees, or promises are included' });
+            }
+            
+            if (points.length === 0) {
+                points.push({ icon: '📋', text: 'Review all terms carefully before signing' });
+                points.push({ icon: '⚡', text: 'Pay attention to sections in capital letters' });
+            }
+            
+            return points.slice(0, 4);
+        }
+
+        function generateRisks(text) {
+            const risks = [];
+            const upper = text.toUpperCase();
+            
+            if (upper.includes('NO WARRANTY') || upper.includes('AS IS')) {
+                risks.push({
+                    level: 'high',
+                    title: 'No Warranty Clause',
+                    description: 'Product or service provided "as is" without any guarantees or quality assurances.'
+                });
+            }
+            if (upper.includes('UNLIMITED LIABILITY') || upper.includes('EXCLUDE LIABILITY')) {
+                risks.push({
+                    level: 'high',
+                    title: 'Limited or Restricted Liability',
+                    description: 'Your right to sue may be limited. Damages you can recover may be capped.'
+                });
+            }
+            if (upper.includes('AUTOMATIC RENEWAL')) {
+                risks.push({
+                    level: 'high',
+                    title: 'Auto-Renewal Risk',
+                    description: 'Agreement automatically renews. Watch for cancellation deadlines to avoid charges.'
+                });
+            }
+            if (upper.includes('ARBITRATION') && !upper.includes('OPTIONAL')) {
+                risks.push({
+                    level: 'medium',
+                    title: 'Mandatory Arbitration',
+                    description: 'Disputes go to arbitration instead of court. Limited ability to appeal decisions.'
+                });
+            }
+            if (upper.includes('PERSONAL DATA') || upper.includes('COLLECT') || upper.includes('PRIVACY')) {
+                risks.push({
+                    level: 'medium',
+                    title: 'Data Collection',
+                    description: 'Your personal information may be collected and used in ways you should understand.'
+                });
+            }
+            if (upper.includes('UNILATERAL') || upper.includes('SOLE DISCRETION')) {
+                risks.push({
+                    level: 'medium',
+                    title: 'One-Sided Changes',
+                    description: 'The other party can change terms unilaterally. You may have limited control.'
+                });
+            }
+            
+            if (risks.length === 0) {
+                risks.push({
+                    level: 'medium',
+                    title: 'General Review Recommended',
+                    description: 'Even standard contracts can contain unfavorable terms. Careful review is important.'
+                });
+            }
+            
+            return risks.slice(0, 4);
+        }
+
+        function generateExplanation(text) {
+            let explanation = '';
+            const words = text.split(/\s+/).length;
+            const upper = text.toUpperCase();
+
+            if (words < 300) {
+                explanation = 'This is a short document. ';
+            } else if (words < 1000) {
+                explanation = 'This is a moderate-length agreement. ';
+            } else {
+                explanation = 'This is a detailed, comprehensive legal document. ';
+            }
+
+            if (upper.includes('SERVICE') && upper.includes('USER')) {
+                explanation += 'It appears to be a Terms of Service agreement governing how users can use a service or platform. ';
+            } else if (upper.includes('EMPLOYMENT') || upper.includes('EMPLOYEE')) {
+                explanation += 'It appears to be an employment agreement defining the relationship between employer and employee. ';
+            } else if (upper.includes('LEASE') || upper.includes('TENANT')) {
+                explanation += 'It appears to be a lease or rental agreement for property. ';
+            } else if (upper.includes('PURCHASE') || upper.includes('BUYER')) {
+                explanation += 'It appears to be a purchase or sales agreement. ';
+            } else if (upper.includes('NDA') || upper.includes('CONFIDENTIAL')) {
+                explanation += 'It appears to be a Non-Disclosure Agreement protecting confidential information. ';
+            } else {
+                explanation += 'It is a legal agreement defining rights and obligations. ';
+            }
+
+            explanation += 'Before signing, ensure you understand all obligations, costs, and potential consequences.';
+            return explanation;
+        }
+
+        function displayResults(analysis) {
+            const riskHTML = analysis.risks.map(risk => `
+                <div class="item risk">
+                    <span class="badge ${risk.level}">${risk.level}</span>
+                    <div style="font-weight: 700; margin-bottom: 6px;">${risk.title}</div>
+                    <div>${risk.description}</div>
+                </div>
+            `).join('');
+
+            const keyPointsHTML = analysis.keyPoints.map(point => `
+                <div class="item" style="background: #fef3c7; border-left-color: #f59e0b; color: #78350f;">
+                    <div style="margin-bottom: 6px;"><span style="font-size: 1.1rem;">${point.icon}</span> <strong>${point.text}</strong></div>
+                </div>
+            `).join('');
+
+            const html = `
+                <div class="section">
+                    <div class="section-title"><span class="section-icon">💡</span> Plain English Explanation</div>
+                    <div class="content-box">${analysis.explanation}</div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title"><span class="section-icon">📍</span> Key Points</div>
+                    <div class="items-list">${keyPointsHTML}</div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title"><span class="section-icon">⚠️</span> Identified Risks</div>
+                    <div class="items-list">${riskHTML}</div>
+                </div>
+
+                <div class="pro-tip">
+                    <strong>💬 Disclaimer:</strong> This analysis is for informational purposes only. For important agreements, always consult with a qualified attorney before signing.
+                </div>
+            `;
+
+            resultsContent.innerHTML = html;
+            results.classList.add('show');
+            emptyState.style.display = 'none';
+            resetBtn.classList.add('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showError(message) {
+            errorBox.textContent = '❌ ' + message;
+            errorBox.classList.add('show');
+        }
+    </script>
+</body>
+</html>
